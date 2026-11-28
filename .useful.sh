@@ -104,7 +104,6 @@ alias la='l'
 alias ll="l"
 alias lla="l"
 alias ncal="ncal -M -b" # start on monday, old style
-alias tree="eza -a --git-ignore -T --tree"
 
 alias sl="sl | lolcat"
 alias p="python"
@@ -1361,6 +1360,14 @@ rmLastBytes() {
 setupScreen() {
     xrandr --query
     xrandr --output HDMI-1-0 --auto --right-of eDP
+}
+
+tree() {
+    if [ -n "$1" ]; then
+        eza -a --tree "$@"
+    else
+        eza -a --git-ignore --tree
+    fi
 }
 
 # The line beneath this is called `modeline`. See `:help modeline`
