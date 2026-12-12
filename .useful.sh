@@ -1359,6 +1359,8 @@ rmLastBytes() {
 # setup double screen
 setupScreen() {
     xrandr --query
+    # if need to force resolution
+    # xrandr --output HDMI-1-0 --mode 1920x1080 --rate 60
     xrandr --output HDMI-1-0 --auto --right-of eDP
 }
 
