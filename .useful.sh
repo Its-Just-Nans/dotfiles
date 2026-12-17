@@ -789,9 +789,7 @@ if command -v fd &>/dev/null; then
     fi
 fi
 
-if [ "$(hostname)" = "debian" ]; then
-    # not in debian
-else
+if [ "$(hostname)" != "debian" ]; then
     laz() {
         red=$(tput setaf 1)
         reset=$(tput sgr0)
