@@ -789,15 +789,19 @@ if command -v fd &>/dev/null; then
     fi
 fi
 
-laz() {
-    red=$(tput setaf 1)
-    reset=$(tput sgr0)
-    if ! command -v lazygit &>/dev/null; then
-        echo "${red}lazygit is not installed${reset}"
-        return 1
-    fi
-    addkeys l && lazygit
-}
+if [ "$(hostname)" = "debian" ]; then
+    # not in debian
+else
+    laz() {
+        red=$(tput setaf 1)
+        reset=$(tput sgr0)
+        if ! command -v lazygit &>/dev/null; then
+            echo "${red}lazygit is not installed${reset}"
+            return 1
+        fi
+        addkeys l && lazygit
+    }
+fi
 
 mkd() {
     mkdir "$1" && cd "$1" || return
