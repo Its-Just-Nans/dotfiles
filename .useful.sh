@@ -1374,6 +1374,78 @@ tree() {
     fi
 }
 
+https() {
+    local port="${1:-8000}"
+
+    # Generate certificate if missing
+    if [[ ! -f cert.pem || ! -f key.pem ]]; then
+        echo "Generating SSL certificate..."
+
+        openssl req -x509 -newkey rsa:2048 \
+            -keyout key.pem -out cert.pem \
+            -days 365 -nodes \
+            -subj "/CN=localhost" 2>/dev/null || return 1
+    fi
+
+    python - "$port" <<'PY'
+import http.server
+import ssl
+import socket
+import sys
+
+port = int(sys.argv[1])
+
+# Detect local IP addresses using Python
+print(f"\nHTTPS server starting on port {port}")
+print("-" * 45)
+print(f"Local:   https://localhost:{port}")
+
+try:
+    hostname = socket.gethostname()
+    addresses = socket.getaddrinfo(hostname, None, socket.AF_INET)
+
+    ips = sorted({addr[4][0] for addr in addresses})
+
+    for ip in ips:
+        print(f"Network: https://{ip}:{port}")
+
+    # Also detect the primary outbound interface
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    ip = s.getsockname()[0]
+    s.close()
+
+    if ip not in ips:
+        print(f"Network: https://{ip}:{port}")
+
+except OSError:
+    pass
+
+print("-" * 45 + "\n")
+
+# Start HTTPS server
+server = http.server.ThreadingHTTPServer(
+    ("0.0.0.0", port),
+    http.server.SimpleHTTPRequestHandler
+)
+
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.load_cert_chain("cert.pem", "key.pem")
+
+server.socket = context.wrap_socket(
+    server.socket,
+    server_side=True
+)
+
+try:
+    server.serve_forever()
+except KeyboardInterrupt:
+    print("\nHTTPS server stopped.")
+finally:
+    server.server_close()
+PY
+}
+
 # The line beneath this is called `modeline`. See `:help modeline`
 # ts = tab is 4 space
 # sts = tab move 4 columns
